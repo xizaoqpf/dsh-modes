@@ -1,6 +1,8 @@
 # dsh-modes · 模式管理
 
-[English](https://github.com/xiaohai-78/dsh-modes/blob/main/README.md) | 中文
+[English](https://github.com/xizaoqpf/dsh-modes/blob/main/README.md) | 中文
+
+> **这是分叉仓库。** [dsh-modes](https://github.com/xiaohai-78/dsh-modes) 是 xiaohai-78 的开源项目，本仓库是它的分叉：延续它的版本发布，并添加[变更记录](CHANGELOG.md)里列出的改动。
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（dsh）的模式管理器。它在 Web 界面的设置里加一个「模式管理」页：用开关决定每个模式能做什么，按模式编辑系统提示词和模型读到的工具描述，按模式管理技能（可以保存版本、新建技能，或从 Codex、Claude Code 和任意文件夹导入），用模板新建自己的模式，dsh 升级后一键合并官方更新。
 
@@ -145,7 +147,7 @@ dsh plugin --profile web add dsh-modes
 - **检查**：打开页面时，插件向 DSH 配置的 npm 仓库（国内镜像也行）询问 `dsh-modes` 的最新版本，最多每 12 小时一次。请求里只有包名。可以用页面底部的「自动检查更新」关掉；「立即检查」仍然可用。本地开发安装（`link:`）从不检查。
 - **升级**：有新版本时，页面顶部出现横幅和「升级…」按钮。确认后，由 DSH 自己的安装器从仓库下载那个版本的压缩包并安装，过程中显示进度，可以点「取消安装」。安装失败或被取消时，安装器会把 profile 的文件还原。只会提供 `latest` 正式版，不会升到预发布版本；压缩包地址必须是这个包在应答的那个仓库里的文件。
 - **升级之后**：通常新版本在重启 dsh 后生效（网页版重新运行 `dsh web`；桌面应用退出后重新打开），正在运行的会话不受影响，你的模式和修改都会保留。有些 DSH 版本会当场替换插件，这时页面会请你刷新。横幅里会给出退回旧版本的命令。之后打开页面会显示「已升级到」新版本，点「知道了」后不再显示。如果 profile 里已经装着这个版本（之前装过、还没加载），横幅会说已经装好、重启 dsh 后生效。
-- **从 GitHub 安装的**：横幅显示命令 `dsh plugin --profile web add github:xiaohai-78/dsh-modes`，没有升级按钮。
+- **从 GitHub 安装的**：横幅显示命令 `dsh plugin --profile web add github:xizaoqpf/dsh-modes`，没有升级按钮。
 - **手动升级**：Plugins 页面 →「添加插件」→ 粘贴 `https://registry.npmjs.org/dsh-modes/-/dsh-modes-<版本号>.tgz`；或者在终端运行 `dsh plugin --profile web add dsh-modes@latest`。不带 `@latest` 的命令什么都不会做，因为 DSH 会保留安装时的版本。
 - **旧版本**：在加入更新检查之前发布的版本没有横幅，需要先手动升级一次。
 

@@ -1,6 +1,8 @@
 # dsh-modes · Mode Manager
 
-English | [中文](https://github.com/xiaohai-78/dsh-modes/blob/main/README.zh.md)
+English | [中文](https://github.com/xizaoqpf/dsh-modes/blob/main/README.zh.md)
+
+> **This repository is a fork.** [dsh-modes](https://github.com/xiaohai-78/dsh-modes) is an open-source project by xiaohai-78; this repository forks it, carries forward its releases, and adds the changes listed in the [CHANGELOG](CHANGELOG.md).
 
 Mode manager for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh). It adds a **Modes** page to the Web interface's Settings, where you switch what each agent mode can do, edit each mode's system prompt and the tool descriptions the model reads, manage skills per mode (saved versions, new skills, and imports from Codex, Claude Code, or a folder), create your own modes from templates, and merge built-in updates in one click after a dsh upgrade.
 
@@ -145,7 +147,7 @@ The page checks for a newer version of this plugin and can install it.
 - **Check**: when you open the page, the plugin asks the npm registry DSH is configured with (a mirror works) for the latest version of `dsh-modes`, at most once every 12 hours. The request names only the package. Turn it off with **Check for updates automatically** at the bottom of the page; **Check now** still works. Development installs (`link:`) are never checked.
 - **Upgrade**: a banner shows a newer release with **Upgrade…**. After you confirm, DSH's own installer downloads that release's tarball from the registry and installs it, with progress and a **Cancel install** button. The installer restores the profile's files when an install fails or is cancelled. Only the `latest` release is offered, never a prerelease, and the tarball address must be this package's file on the registry that answered.
 - **After the upgrade**: usually the new version loads when you restart dsh (web: run `dsh web` again; desktop app: quit and reopen). Running sessions are not affected, and your modes and edits stay. In some DSH versions the plugin is replaced on the spot, and the page asks you to reload. The banner shows the command that goes back to the old version. The next time you open the page it says **Upgraded to** the new version until you dismiss it. If the profile already holds that release (installed earlier and not loaded yet), the banner says it is installed and loads when you restart dsh.
-- **Installed from GitHub**: the banner shows `dsh plugin --profile web add github:xiaohai-78/dsh-modes` instead of a button.
+- **Installed from GitHub**: the banner shows `dsh plugin --profile web add github:xizaoqpf/dsh-modes` instead of a button.
 - **By hand**: Plugins page → **Add plugin** → paste `https://registry.npmjs.org/dsh-modes/-/dsh-modes-<version>.tgz`, or run `dsh plugin --profile web add dsh-modes@latest` in a terminal. Without `@latest` the command does nothing, because DSH keeps the version it installed.
 - **From an older version**: versions released before the update check have no banner. Upgrade them by hand once.
 
