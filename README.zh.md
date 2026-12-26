@@ -31,7 +31,11 @@
 dsh plugin --profile web add dsh-modes
 ```
 
-如果你是从 dsh 源码运行的，在源码目录里把命令换成 `pnpm dsh plugin --profile web add dsh-modes`。装好后重新启动 `dsh web`，打开 **设置 → 模式管理**。
+如果你是从 dsh 源码运行的，在源码目录里把命令换成 `pnpm dsh plugin --profile web add dsh-modes`。
+
+**从页面安装**：打开「插件」页面，点击右上角的「添加插件」，输入 `https://github.com/xizaoqpf/dsh-modes`，DSH 会直接安装这个仓库，不用打开终端。
+
+装好后重新启动 `dsh web`，打开 **设置 → 模式管理**。
 
 ## 快速上手
 

@@ -31,7 +31,11 @@ You need the dsh Web interface (`dsh web`). See [Compatibility](#compatibility) 
 dsh plugin --profile web add dsh-modes
 ```
 
-If you run dsh from source, run `pnpm dsh plugin --profile web add dsh-modes` in the source folder instead. After installing, restart `dsh web` and open **Settings → Modes**.
+If you run dsh from source, run `pnpm dsh plugin --profile web add dsh-modes` in the source folder instead.
+
+**From the page**: open the **Plugins** page, click **Add plugin** in the top-right corner, and enter `https://github.com/xizaoqpf/dsh-modes` — DSH installs this repository, no terminal needed.
+
+After installing, restart `dsh web` and open **Settings → Modes**.
 
 ## Quick start
 
