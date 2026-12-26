@@ -25,17 +25,12 @@
 
 ## 安装
 
-需要 dsh 的 Web 界面（`dsh web`），兼容的版本见[兼容性](#兼容性)。
+Web 和桌面端都可以用，兼容的版本见[兼容性](#兼容性)。
 
-```bash
-dsh plugin --profile web add dsh-modes
-```
+- **从页面安装**：打开「插件」页面，点击右上角的「添加插件」，输入 `https://github.com/xizaoqpf/dsh-modes`，DSH 会直接安装这个仓库，不用打开终端。
+- **从终端安装**：`dsh plugin --profile web add dsh-modes`（桌面端用的是另一个 profile，在那里用它的 profile 名运行同样的命令）。
 
-如果你是从 dsh 源码运行的，在源码目录里把命令换成 `pnpm dsh plugin --profile web add dsh-modes`。
-
-**从页面安装**：打开「插件」页面，点击右上角的「添加插件」，输入 `https://github.com/xizaoqpf/dsh-modes`，DSH 会直接安装这个仓库，不用打开终端。
-
-装好后重新启动 `dsh web`，打开 **设置 → 模式管理**。
+装好后重启 dsh，打开 **设置 → 模式管理**。
 
 ## 快速上手
 

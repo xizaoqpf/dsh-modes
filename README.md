@@ -25,17 +25,12 @@ Mode manager for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 
 ## Install
 
-You need the dsh Web interface (`dsh web`). See [Compatibility](#compatibility) for supported versions.
+Works on dsh Web and on the desktop app. See [Compatibility](#compatibility) for supported versions.
 
-```bash
-dsh plugin --profile web add dsh-modes
-```
+- **From the page**: open the **Plugins** page, click **Add plugin** in the top-right corner, and enter `https://github.com/xizaoqpf/dsh-modes` — DSH installs this repository into the current profile, no terminal needed.
+- **From a terminal**: `dsh plugin --profile web add dsh-modes` (the desktop app keeps its own profile; run the same command there with its profile name).
 
-If you run dsh from source, run `pnpm dsh plugin --profile web add dsh-modes` in the source folder instead.
-
-**From the page**: open the **Plugins** page, click **Add plugin** in the top-right corner, and enter `https://github.com/xizaoqpf/dsh-modes` — DSH installs this repository, no terminal needed.
-
-After installing, restart `dsh web` and open **Settings → Modes**.
+After installing, restart dsh and open **Settings → Modes**.
 
 ## Quick start
 
