@@ -8,8 +8,8 @@ import { apply } from '../index.js'
 const realFetch = globalThis.fetch
 afterEach(() => { globalThis.fetch = realFetch })
 
-const TARBALL = 'https://registry.npmjs.org/dsh-modes/-/dsh-modes-0.99.0.tgz'
-const latest = (version = '0.99.0', tarball = TARBALL) => ({ name: 'dsh-modes', version, dist: { tarball } })
+const TARBALL = 'https://registry.npmjs.org/dsh-modes/-/dsh-modes-1.0.1.tgz'
+const latest = (version = '1.0.1', tarball = TARBALL) => ({ name: 'dsh-modes', version, dist: { tarball } })
 
 /** Serve `document` as the registry's `latest` answer and count the requests. */
 function registry(document = latest()) {
@@ -67,7 +67,7 @@ test('reports a newer release for a registry install, checks once, and checks ag
   const { call } = await mount({ pluginManager: manager().value })
   const first = await call({ action: 'updateStatus' })
   assert.equal(first.ok, true)
-  assert.equal(first.value.latest, '0.99.0')
+  assert.equal(first.value.latest, '1.0.1')
   assert.equal(first.value.newer, true)
   assert.equal(first.value.canUpgrade, true)
   assert.equal(first.value.source, 'registry')
@@ -103,7 +103,7 @@ test('does not check on its own once the switch is off, but still checks when as
   assert.equal(requests.length, 0)
   assert.equal((await call({ action: 'updateStatus' })).value.latest, undefined)
   assert.equal(requests.length, 0)
-  assert.equal((await call({ action: 'updateStatus', refresh: true })).value.latest, '0.99.0')
+  assert.equal((await call({ action: 'updateStatus', refresh: true })).value.latest, '1.0.1')
   assert.equal(requests.length, 1)
   assert.deepEqual(JSON.parse(await readFile(join(dir, '.dsh-modes', 'settings.json'), 'utf8')), { version: 1, checkUpdates: false })
 })
@@ -114,7 +114,7 @@ test('reports a failed check without offering an upgrade, and refuses a tarball 
   const status = (await down.call({ action: 'updateStatus' })).value
   assert.match(status.error, /ECONNREFUSED/)
   assert.equal(status.canUpgrade, false)
-  registry(latest('0.99.0', 'https://evil.example/dsh-modes/-/dsh-modes-0.99.0.tgz'))
+  registry(latest('1.0.1', 'https://evil.example/dsh-modes/-/dsh-modes-1.0.1.tgz'))
   const wrong = await mount({ pluginManager: manager().value })
   const refused = (await wrong.call({ action: 'updateStatus' })).value
   assert.match(refused.error, /does not point at this package/)
@@ -125,7 +125,7 @@ test('installs the confirmed release through the manager from the registry tarba
   registry()
   const stub = manager()
   const { call, listeners } = await mount({ pluginManager: stub.value })
-  const started = await call({ action: 'upgrade', version: '0.99.0' })
+  const started = await call({ action: 'upgrade', version: '1.0.1' })
   assert.equal(started.ok, true)
   assert.equal(started.value.state, 'installing')
   assert.equal(stub.calls.install.length, 1)
@@ -142,7 +142,7 @@ test('installs the confirmed release through the manager from the registry tarba
   assert.equal(done.state, 'done')
   assert.equal(done.restartRequired, true)
   assert.equal(done.reason, 'host-module')
-  assert.equal(done.to, '0.99.0')
+  assert.equal(done.to, '1.0.1')
   assert.equal(listeners.has('plugin-manager/install-state'), false)
 })
 
@@ -150,7 +150,7 @@ test('an install the manager applied on the spot needs no restart', async () => 
   registry()
   const stub = manager()
   const { call } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   stub.resolve({ application: 'applied', changed: true, stage: 'install', target: TARBALL })
   await settled()
   const done = (await call({ action: 'upgradeStatus' })).value
@@ -162,7 +162,7 @@ test('reports a failed install with the installer\'s own words, cleaned of color
   registry()
   const stub = manager()
   const { call } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   const output = [...Array.from({ length: 30 }, (_, index) => `line ${index}`), '\u001B[31mERR_PNPM_FETCH_404 not found\u001B[0m'].join('\n')
   stub.resolve({ application: 'failed', changed: false, stage: 'install', target: TARBALL, error: { code: 'incompatible-version', diagnostic: 'needs a newer dsh' }, packageResult: { exitCode: 1, output, truncated: false, logPath: '/x', kind: 'network' } })
   await settled()
@@ -180,7 +180,7 @@ test('reports a cancelled install and a manager that throws, and allows another 
   registry()
   const stub = manager()
   const { call } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   const cancel = await call({ action: 'cancelUpgrade' })
   assert.deepEqual(cancel.value, { status: 'cancelled' })
   assert.equal(stub.calls.cancel.length, 1)
@@ -188,7 +188,7 @@ test('reports a cancelled install and a manager that throws, and allows another 
   stub.resolve({ application: 'cancelled', changed: false, stage: 'install', target: TARBALL })
   await settled()
   assert.equal((await call({ action: 'upgradeStatus' })).value.state, 'cancelled')
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   stub.reject(new Error('manager crashed'))
   await settled()
   const crashed = (await call({ action: 'upgradeStatus' })).value
@@ -213,15 +213,15 @@ test('leaves a note before installing, which the new version reports until it is
   registry()
   const stub = manager()
   const { call, dir } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   const note = (await readSettings(dir)).upgraded
   assert.equal(note.from, VERSION)
-  assert.equal(note.to, '0.99.0')
+  assert.equal(note.to, '1.0.1')
   assert.equal(typeof note.at, 'number')
   assert.equal((await call({ action: 'updateStatus' })).value.upgraded, undefined)
   stub.resolve({ application: 'restart-required', changed: true, stage: 'install', target: TARBALL })
   await settled()
-  assert.equal((await readSettings(dir)).upgraded.to, '0.99.0')
+  assert.equal((await readSettings(dir)).upgraded.to, '1.0.1')
   // The new version starts and reads the note the old one left.
   await writeFile(join(dir, '.dsh-modes', 'settings.json'), JSON.stringify({ version: 1, checkUpdates: true, upgraded: { from: '0.5.0', to: VERSION, at: 1 } }))
   const status = (await call({ action: 'updateStatus' })).value
@@ -236,10 +236,10 @@ test('forgets the note when the install fails or is cancelled', async () => {
   registry()
   const stub = manager()
   const { call, dir } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   stub.resolve({ application: 'failed', changed: false, stage: 'install', target: TARBALL, error: { code: 'install-failed', diagnostic: 'boom' } })
   await settingsWhere(dir, value => value.upgraded === undefined)
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   stub.resolve({ application: 'cancelled', changed: false, stage: 'install', target: TARBALL })
   await settingsWhere(dir, value => value.upgraded === undefined)
 })
@@ -248,7 +248,7 @@ test('reports a release the profile already holds as installed and waiting for a
   registry()
   const stub = manager()
   const { call, dir } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   stub.resolve({ application: 'failed', changed: false, stage: 'install', target: TARBALL, error: { code: 'already-installed', diagnostic: 'already installed' } })
   await settled()
   const done = (await call({ action: 'upgradeStatus' })).value
@@ -256,7 +256,7 @@ test('reports a release the profile already holds as installed and waiting for a
   assert.equal(done.restartRequired, true)
   assert.equal(done.reason, 'already-installed')
   assert.equal(done.failure, undefined)
-  assert.equal((await readSettings(dir)).upgraded.to, '0.99.0')
+  assert.equal((await readSettings(dir)).upgraded.to, '1.0.1')
 })
 
 test('an upgrade note that cannot be written is logged and does not stop the upgrade', async () => {
@@ -265,7 +265,7 @@ test('an upgrade note that cannot be written is logged and does not stop the upg
   const { call, dir, warnings } = await mount({ pluginManager: stub.value })
   // A file where the state folder should be: the note cannot be written.
   await writeFile(join(dir, '.dsh-modes'), 'not a folder')
-  const started = await call({ action: 'upgrade', version: '0.99.0' })
+  const started = await call({ action: 'upgrade', version: '1.0.1' })
   assert.equal(started.ok, true)
   assert.equal(started.value.state, 'installing')
   assert.equal(stub.calls.install.length, 1)
@@ -280,12 +280,12 @@ test('a plugin manager that throws at once is reported as a failed upgrade, and 
   let attempts = 0
   const stub = manager({ installBundle: () => { attempts += 1; throw new Error('installer unavailable') } })
   const { call } = await mount({ pluginManager: stub.value })
-  await call({ action: 'upgrade', version: '0.99.0' })
+  await call({ action: 'upgrade', version: '1.0.1' })
   await settled()
   const failed = (await call({ action: 'upgradeStatus' })).value
   assert.equal(failed.state, 'failed')
   assert.equal(failed.failure.message, 'installer unavailable')
-  assert.equal((await call({ action: 'upgrade', version: '0.99.0' })).ok, true)
+  assert.equal((await call({ action: 'upgrade', version: '1.0.1' })).ok, true)
   assert.equal(attempts, 2)
 })
 
@@ -297,7 +297,7 @@ test('an install answer that cannot be read fails the upgrade instead of rejecti
   const onUnhandled = error => unhandled.push(error)
   process.on('unhandledRejection', onUnhandled)
   try {
-    await call({ action: 'upgrade', version: '0.99.0' })
+    await call({ action: 'upgrade', version: '1.0.1' })
     stub.resolve(null)
     await settled()
     await settled()
@@ -314,22 +314,22 @@ test('refuses an upgrade that is not allowed: a second one, a stale confirmation
   const stub = manager()
   const { call } = await mount({ pluginManager: stub.value })
   assert.equal((await call({ action: 'cancelUpgrade' })).code, 'not-running')
-  await call({ action: 'upgrade', version: '0.99.0' })
-  assert.equal((await call({ action: 'upgrade', version: '0.99.0' })).code, 'upgrade-running')
+  await call({ action: 'upgrade', version: '1.0.1' })
+  assert.equal((await call({ action: 'upgrade', version: '1.0.1' })).code, 'upgrade-running')
   stub.resolve({ application: 'failed', changed: false, stage: 'install', target: TARBALL })
   await settled()
   const stale = await call({ action: 'upgrade', version: '0.98.0' })
   assert.equal(stale.code, 'update-changed')
-  assert.equal(stale.details.latest, '0.99.0')
+  assert.equal(stale.details.latest, '1.0.1')
   assert.equal(stub.calls.install.length, 1)
   const git = await mount({ dependency: 'github:xiaohai-78/dsh-modes', pluginManager: manager().value })
-  assert.equal((await git.call({ action: 'upgrade', version: '0.99.0' })).code, 'not-upgradable')
+  assert.equal((await git.call({ action: 'upgrade', version: '1.0.1' })).code, 'not-upgradable')
   const bare = await mount({ pluginManager: undefined })
-  assert.equal((await bare.call({ action: 'upgrade', version: '0.99.0' })).code, 'unavailable')
+  assert.equal((await bare.call({ action: 'upgrade', version: '1.0.1' })).code, 'unavailable')
   registry(latest('0.6.1', 'https://registry.npmjs.org/dsh-modes/-/dsh-modes-0.6.1.tgz'))
   const current = await mount({ dependency: '0.6.1', pluginManager: manager().value })
   assert.equal((await current.call({ action: 'upgrade', version: '0.6.1' })).code, 'up-to-date')
   globalThis.fetch = async () => { throw new Error('offline') }
   const offline = await mount({ pluginManager: manager().value })
-  assert.equal((await offline.call({ action: 'upgrade', version: '0.99.0' })).code, 'check-failed')
+  assert.equal((await offline.call({ action: 'upgrade', version: '1.0.1' })).code, 'check-failed')
 })

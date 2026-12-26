@@ -165,6 +165,7 @@ The page checks for a newer version of this plugin and can install it.
 | `0.2.0-rc.2` (npm `latest`) | Works. This dsh version provides no localized plugin names, so the plugin shows each plugin's official name instead |
 | `0.2.1-alpha.3` | Works |
 | `0.2.1-rc.1` (npm `next`) | Works. rc.1 adds a plugin market tool to the built-in modes; modes you changed show "The built-in mode was updated", and syncing adds it switched off |
+| `0.3.0` | Works. The tool registry lists a scope's tools through `getAll()`; the page reads them there, and PTC modes keep their skill tool detected from the composed rows |
 
 Every version above was installed and tested, including checks of the actual requests sent to the model through a local mock model. The dsh APIs this plugin uses are not stable yet, so other versions may need changes.
 
@@ -275,7 +276,7 @@ Actions of `/api/dsh-modes`:
 
 - **Where the text is replaced**: the `system-prompt/assemble` output carries the tool definitions sent to the model. The row replaces `description` there, after the listeners it wraps have run, so another plugin does not rewrite an edit. The registry's definitions are not touched, which is why a restore gives back the exact built-in text.
 - **Storage**: `.dsh-modes/tool-descriptions.json` keeps, per mode, each edited tool as `{ text, base }`, where `base` is the built-in text at the time of the edit, plus the last 100 changes. The row reads it on every model step.
-- **The tool list**: `agentPresets.acquireScope(id)` mounts a mode's plugins in a scope the registry releases again, and `tools.schemas(scope)` lists its tools without a session. A scan is reused for five minutes while the mode's rows are unchanged; **Refresh** scans again.
+- **The tool list**: `agentPresets.acquireScope(id)` mounts a mode's plugins in a scope the registry releases again, and the registry lists its tools without a session: `tools.schemas(scope)` up to DSH `0.2.2-rc.5`, `tools.getAll(scope)` on newer hosts, where a PTC root offers only `run_code`. A scan is reused for five minutes while the mode's rows are unchanged; **Refresh** scans again.
 - **Rows**: the first edit of a mode adds the row `dsh-modes-tool-descriptions` with `config.preset` set to the mode; restoring the last edit removes it. Copying a mode points the copied row at the new mode.
 
 ### Skills
@@ -283,7 +284,7 @@ Actions of `/api/dsh-modes`:
 - **Mechanism**: the DSH skill registry merges the providers of an agent's scope chain; the nearest scope wins a duplicate name, and within one scope the lower rank wins. Each mode mounts its own `skill-filesystem` row, so the policy row registers in the same scope with rank -1000. A hidden skill gets an entry with `modelInvocable` and `userInvocable` false, which removes it from the model's catalog and from the `/` menu; a pinned skill gets an entry whose body is the saved version and whose `resourceBase` is the saved copy.
 - **Live changes**: after every change the manager calls the providers' `invalidate`, and `tool-skill` appends a replacement catalog on the next model step. Earlier catalogs stay in the history.
 - **Create and import**: new skills go to `$DSH_HOME/skills` or `$DSH_AGENTS_HOME/skills` (defaults `~/.dsh/skills` and `~/.agents/skills`), the user roots the filesystem provider scans. DSH watches every folder in a skill root, and Windows cannot rename a watched folder. So on Windows a copy is written straight into its folder with `SKILL.md` last, and a replacement overwrites the files in place (`SKILL.md` last) and removes the ones the source lacks; elsewhere a copy is written beside its final folder and renamed into it, and a replacement is copied first and swapped in. A linked folder is never replaced. `skills.json` records each import as `skills.<name>.imported` with the source folder, its source kind, and two fingerprints: one of file paths, sizes, and modification times, and one of paths and contents, so an unchanged source is recognised without reading its files.
-- **The list**: `agentPresets.acquireScope(id)` and `skills.snapshot({ scope })` give each mode's skills and `tools.schemas(scope)` whether the mode has the skill tool, without a session. The web profile turns the host's own `skill-filesystem` row off, so no unhidden copy exists outside the modes; the page therefore remembers each skill's details while it is visible.
+- **The list**: `agentPresets.acquireScope(id)` and `skills.snapshot({ scope })` give each mode's skills, and the tool registry tells whether the mode has the skill tool (`schemas()` or `getAll()`, depending on the DSH version). Where a newer PTC root hides its bindings, the composed `tool-skill` row answers instead; no session is needed. The web profile turns the host's own `skill-filesystem` row off, so no unhidden copy exists outside the modes; the page therefore remembers each skill's details while it is visible.
 
 ### Updates
 

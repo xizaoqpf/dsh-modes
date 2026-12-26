@@ -165,6 +165,7 @@ dsh plugin --profile web add dsh-modes
 | `0.2.0-rc.2`（npm `latest`） | 可用。这个版本的 dsh 不提供插件的中文名，本插件会用各插件官方的中文名称代替 |
 | `0.2.1-alpha.3` | 可用 |
 | `0.2.1-rc.1`（npm `next`） | 可用。rc.1 给内置模式新增了插件市场工具，改过的模式会提示「内置模式有更新」，同步后加入（默认关闭） |
+| `0.3.0` | 可用。工具注册表通过 `getAll()` 列出作用域的工具，页面在那里读取；PTC 模式的技能工具仍由组合出来的行判断 |
 
 以上版本都实际安装测试过，包括用本地假模型检查发给模型的真实请求。插件用到的 dsh 接口还没有稳定，其他版本可能需要适配。
 
@@ -275,7 +276,7 @@ dsh plugin --profile web remove dsh-modes
 
 - **在哪里替换文字**：`system-prompt/assemble` 的输出里带着发给模型的工具定义。这一行在那里替换 `description`，在它包住的其他监听器都跑完之后才替换，所以不会被别的插件改回去。注册表里的定义不会被修改，这就是恢复能得到原样内置文字的原因。
 - **存储**：`.dsh-modes/tool-descriptions.json` 按模式保存每个被改的工具 `{ text, base }`，`base` 是修改当时的内置文字，另外保存最近 100 次改动。这一行在每一步模型请求前读取它。
-- **工具列表**：`agentPresets.acquireScope(id)` 让注册表为模式挂载一份插件并在用完后释放，`tools.schemas(scope)` 就能在没有会话的情况下列出它的工具。模式的行不变时，一次扫描结果复用五分钟；点「刷新」会重新扫描。
+- **工具列表**：`agentPresets.acquireScope(id)` 让注册表为模式挂载一份插件并在用完后释放，再由注册表在没有会话的情况下列出工具：DSH `0.2.2-rc.5` 及更早用 `tools.schemas(scope)`，新版用 `tools.getAll(scope)`，其中 PTC 根只列出 `run_code`。模式的行不变时，一次扫描结果复用五分钟；点「刷新」会重新扫描。
 - **行**：模式第一次被改写时加入 `dsh-modes-tool-descriptions` 这一行，`config.preset` 指向该模式；恢复掉最后一条修改时这一行会被移除。复制模式时，复制出来的行会指向新模式。
 
 ### 技能
@@ -283,7 +284,7 @@ dsh plugin --profile web remove dsh-modes
 - **机制**：DSH 的技能注册表会合并一个 agent 作用域链上的所有来源；同名时离得最近的作用域直接胜出，同一作用域里排序值小的胜出。每个模式都有自己的 `skill-filesystem` 行，所以设置行注册在同一作用域、排序值 -1000。被关闭的技能得到一个 `modelInvocable` 和 `userInvocable` 都为 false 的条目，它就从模型的技能目录和 `/` 菜单里消失；固定版本的技能得到一个条目，正文是保存的版本，`resourceBase` 指向保存的副本。
 - **实时生效**：每次修改后，管理器调用这些来源的 `invalidate`，`tool-skill` 在下一步追加一份替换后的目录；之前的目录留在历史里。
 - **新建和导入**：新技能写到 `$DSH_HOME/skills` 或 `$DSH_AGENTS_HOME/skills`（默认 `~/.dsh/skills` 和 `~/.agents/skills`），也就是文件系统技能提供者扫描的两个用户目录。DSH 会监听技能根目录里的每个文件夹，而 Windows 不能改名正在被监听的文件夹。所以在 Windows 上，复制时直接写进目标文件夹，`SKILL.md` 最后写；覆盖时在原文件夹里逐个覆盖文件（`SKILL.md` 最后），再删掉来源里没有的文件。其他系统上，复制时先写到目标旁边再改名放到位，覆盖时先复制完新内容再整体替换。链接形式的文件夹不会被替换。`skills.json` 用 `skills.<名字>.imported` 记录每次导入：来源文件夹、来源类型和两个指纹，一个基于文件路径、大小和修改时间，一个基于路径和内容，所以来源没变时不用读文件就能判断。
-- **列表**：用 `agentPresets.acquireScope(id)` 和 `skills.snapshot({ scope })` 取得每个模式的技能，用 `tools.schemas(scope)` 判断模式有没有技能工具，都不需要会话。网页版 profile 关闭了宿主自己的 `skill-filesystem` 行，模式之外没有一份未被隐藏的副本，所以页面会在技能可见时记下它的信息。
+- **列表**：用 `agentPresets.acquireScope(id)` 和 `skills.snapshot({ scope })` 取得每个模式的技能，再由工具注册表判断模式有没有技能工具（按 DSH 版本调用 `schemas()` 或 `getAll()`）。新版 PTC 根不列出绑定的工具时，改由组合出来的 `tool-skill` 行判断，都不需要会话。网页版 profile 关闭了宿主自己的 `skill-filesystem` 行，模式之外没有一份未被隐藏的副本，所以页面会在技能可见时记下它的信息。
 
 ### 更新
 

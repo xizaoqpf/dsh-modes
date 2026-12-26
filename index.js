@@ -20,6 +20,7 @@ import { basename, dirname, join } from 'node:path'
 import { allRowsById, rebase, same, stable } from './rebase.js'
 import { HISTORY_LIMIT, StateStore } from './state.js'
 import { applyWrites, catalogEntries, overridesOf, planEdits, planRestore } from './tool-edit.js'
+import { hasSkillToolRow, readScopeTools } from './tool-schemas.js'
 import { CHECK_ERROR_TTL_MS, CHECK_TTL_MS, PACKAGE_NAME, commands, fetchLatest, isNewer, registryBases, sourceKind } from './update.js'
 import { NOTE_MAX_CHARS, SKILL_NAME, VERSION_ID, isEditableSkill, needsRow, nextVersionId, parseSkillFile, planSkillChanges, plainLines, policyFor, withGlobal, withLineEndingsOf, withoutVersion } from './skill-store.js'
 import { SkillFileError, readVersionMeta, restoreVersion, skillLocation, writeText, writeVersion } from './skill-files.js'
@@ -1180,7 +1181,8 @@ function observeTools(m, id, tools) {
 
 /**
  * The tools one preset registers and whether it presents them as code (`run_code`), read from a scope the registry
- * mounts for the preset and releases again; no session is needed. A scan is reused while the preset's rows are unchanged.
+ * mounts for the preset and releases again; no session is needed. DSH up to 0.2.2 answers `schemas(scope)`; newer
+ * hosts list the selected root's entries through `getAll(scope)`. A scan is reused while the preset's rows are unchanged.
  * @param {object} m - manager context and caches.
  * @param {string} id - preset id.
  * @param {string} fingerprint - a stable text of the preset's rows; a different one forces a new scan.
@@ -1190,12 +1192,12 @@ function observeTools(m, id, tools) {
 async function scanPreset(m, id, fingerprint, refresh) {
   const cached = m.scans.get(id)
   if (!refresh && cached !== undefined && cached.fingerprint === fingerprint && Date.now() - cached.at < SCAN_TTL_MS) return cached.value
-  const tools = m.ctx.get('tools')
-  if (tools === undefined) throw new ActionError('unavailable', 'The tool registry is not available')
   const lease = await m.ctx.agentPresets.acquireScope(id)
   let schemas
   try {
-    schemas = tools.schemas(lease.key)
+    const read = readScopeTools(m.ctx.get('tools'), lease.key)
+    if (read.api === 'none') throw new ActionError('unavailable', 'The tool registry is not available')
+    schemas = read.schemas
   } finally {
     await lease[Symbol.asyncDispose]()
   }
@@ -1561,8 +1563,11 @@ async function scanSkills(m, id, fingerprint, refresh) {
   let value
   try {
     const snapshot = skills === undefined ? { skills: [] } : await skills.snapshot({ scope: lease.key })
+    const read = readScopeTools(tools, lease.key)
+    const hasSkillTool = read.schemas.some(schema => schema.name === 'skill')
+      || (read.api === 'getAll' && await hasSkillToolRow(m.ctx.agentPresets, id))
     value = {
-      hasSkillTool: tools?.schemas(lease.key).some(schema => schema.name === 'skill') === true,
+      hasSkillTool,
       skills: snapshot.skills.map(skill => ({
         name: skill.name,
         description: skill.description,
