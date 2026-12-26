@@ -3,21 +3,22 @@
  *
  * The manager adds rows of its own modules (`dsh-modes/...`) to the profile override of a built-in mode. Uninstalling
  * the package leaves that override behind, and a row whose module cannot be imported makes DSH reject the whole mode.
- * Each such row is therefore saved with a `disabled` condition that is true once `dsh-modes` no longer resolves from
- * the row's resolution base. A live persona replaces the mode's persona row, so it is followed by an official persona
+ * Each such row is therefore saved with a `disabled` condition that is true once `dsh-modes` no longer exists at the
+ * row's resolution base. A live persona replaces the mode's persona row, so it is followed by an official persona
  * row with the same prompt whose condition is the complement: exactly one of the two runs, and the mode keeps its
  * prompt either way. When the check cannot tell (any failure other than a missing package), the manager's rows stay
  * on, as they did before these conditions existed.
  */
 
 export const PERSONA_MODULE = '@deepseek-ai/dsh-persona'
-export const LIVE_MODULE = 'dsh-modes/live-persona'
-/** The official persona row that stands in for a live persona once dsh-modes is gone. */
+/** Imported as a file URL so a preset row resolves on every host, whatever its resolution base. */
+export const LIVE_MODULE = new URL('./live-persona.js', import.meta.url).href/** The official persona row that stands in for a live persona once dsh-modes is gone. */
 export const FALLBACK_ROW_ID = 'dsh-modes-persona-fallback'
 
 /** Every condition this module writes starts with this comment, which is how a saved condition is recognized. */
 const MARK = '/* dsh-modes: '
-const INSTALLED = "(() => { try { process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-modes/package.json'); return true } catch (error) { return error?.code !== 'MODULE_NOT_FOUND' } })()"
+/** Whether the package directory sits at the row's resolution base; a missing base keeps the rows on, as before. */
+const INSTALLED = "(() => { try { const fs = process.getBuiltinModule('node:fs'); const url = process.getBuiltinModule('node:url'); const path = process.getBuiltinModule('node:path'); const base = url.fileURLToPath(new URL('.', baseUrl)); return fs.existsSync(path.join(base, 'dsh-modes', 'package.json')) || fs.existsSync(path.join(base, 'node_modules', 'dsh-modes', 'package.json')) } catch (error) { return true } })()"
 /** `disabled` of a row the manager added: true once dsh-modes is uninstalled. */
 export const WHEN_GONE = `${MARK}off once dsh-modes is uninstalled */ !${INSTALLED}`
 /** `disabled` of the stand-in persona row: true while dsh-modes is installed. */
@@ -32,8 +33,20 @@ export function isGuard(value) {
   return isExpr(value) && value.__jsExpr.startsWith(MARK)
 }
 
+/**
+ * The first segment of a module name: the package for a bare name, the directory
+ * for a file URL, so both spellings of one of the manager's modules match.
+ * @param {unknown} name - a module name as a preset row spells it.
+ * @returns {string | undefined} the first segment, or undefined when it is not a string.
+ */
+export function ownSegment(name) {
+  if (typeof name !== 'string') return undefined
+  if (name.startsWith('file://')) return new URL(name).pathname.includes('/dsh-modes/') ? 'dsh-modes' : undefined
+  return name.split('/')[0]
+}
+
 export function isOwnModule(name) {
-  return typeof name === 'string' && name.startsWith('dsh-modes/')
+  return ownSegment(name) === 'dsh-modes'
 }
 
 function withoutSwitch(row) {

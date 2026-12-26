@@ -9,6 +9,8 @@ import { FALLBACK_ROW_ID, LIVE_MODULE, PERSONA_MODULE, WHEN_GONE, WHEN_INSTALLED
 
 const gone = { __jsExpr: WHEN_GONE }
 const installed = { __jsExpr: WHEN_INSTALLED }
+/** The module name the manager imports its skill policy rows as: a file URL, like the manager spells it. */
+const SKILLS_MODULE = new URL('../skill-policy.js', import.meta.url).href
 
 /** The Loader's evaluator for a `!!js` value: the expression runs with the entry's context as its scope. */
 // eslint-disable-next-line no-new-func
@@ -102,6 +104,7 @@ test('on start, overrides saved without the conditions get them; others are not 
     logger: { warn: message => assert.fail(message) },
   })
   await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual(edits.map(edit => edit.id), ['standard'])
-  assert.deepEqual(edits[0].next.plugins[1], { ...skills, disabled: gone })
+  assert.deepEqual(edits.map(edit => edit.id), ['standard', 'ptc'])
+  assert.deepEqual(edits[0].next.plugins[1], { ...skills, name: SKILLS_MODULE, disabled: gone })
+  assert.deepEqual(edits[1].next.plugins[1], { ...skills, name: SKILLS_MODULE, config: { preset: 'ptc' }, disabled: gone })
 })

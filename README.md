@@ -168,6 +168,7 @@ The page checks for a newer version of this plugin and can install it.
 | `0.2.1-alpha.3` | Works |
 | `0.2.1-rc.1` (npm `next`) | Works. rc.1 adds a plugin market tool to the built-in modes; modes you changed show "The built-in mode was updated", and syncing adds it switched off |
 | `0.3.0` | Works. The tool registry lists a scope's tools through `getAll()`; the page reads them there, and PTC modes keep their skill tool detected from the composed rows |
+| `0.4.0-rc.1` | Works. The preset mount's resolution base no longer covers bare package names installed in the profile, so the plugin's own rows (skill policy, tool descriptions) are imported as file URLs and load on every host |
 
 Every version above was installed and tested, including checks of the actual requests sent to the model through a local mock model. The dsh APIs this plugin uses are not stable yet, so other versions may need changes.
 
@@ -251,7 +252,7 @@ Before changing the plugin, read [AGENTS.md](AGENTS.md), [docs/requirements.md](
 | `skill-import.js` | Finds skill folders in Codex, Claude Code, and a named folder; reads a candidate's frontmatter; fingerprints, copies, and replaces skill folders; writes a new skill's `SKILL.md` |
 | `update.js` | Version check and upgrade helpers without DSH services: version comparison, how the profile depends on the package, the registries to ask, and validation of the registry's tarball address |
 | `state.js` | Files in the profile's `.dsh-modes/` folder: `state.json` (sync baselines, plus which built-in mode and template each custom mode came from), `history.json` (prompt history), `tool-descriptions.json` (tool description edits and their history), `settings.json` (the update check switch, and the note an upgrade leaves for the new version), and `skills.json` (skill settings, the details each skill had when last seen, and the version index; the versions' files are in `skill-versions/<skill>/<version>/`). Writes go to a temporary file first and then replace the original |
-| `install-guard.js` | Keeps a changed built-in mode loading after an uninstall: saves each row of this plugin's modules with a `!!js` `disabled` condition that is true once `dsh-modes` no longer resolves, and puts an official persona row with the same prompt after a live persona, with the opposite condition. Custom modes get no conditions, since they go away with the plugin |
+| `install-guard.js` | Keeps a changed built-in mode loading after an uninstall: saves each row of this plugin's modules with a `!!js` `disabled` condition that is true once `dsh-modes` no longer exists at the row's resolution base, and puts an official persona row with the same prompt after a live persona, with the opposite condition. Custom modes get no conditions, since they go away with the plugin |
 | `live-persona.js` | The persona row for Live prompt: replaces the mode's `@deepseek-ai/dsh-persona` row and registers the same two prompt sections, reading the latest saved text every time the prompt is assembled |
 | `prompt-tool.js` | The `mode_prompt` tool: mounted as a row inside a mode, so only that mode's sessions see it; asks the user for approval through `tools/pre-execute` before writing |
 | `client.js` | The Web settings page (Chinese and English) |

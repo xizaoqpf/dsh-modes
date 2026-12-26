@@ -24,7 +24,7 @@ import { hasSkillToolRow, readScopeTools } from './tool-schemas.js'
 import { CHECK_ERROR_TTL_MS, CHECK_TTL_MS, PACKAGE_NAME, commands, fetchLatest, isNewer, registryBases, sourceKind } from './update.js'
 import { NOTE_MAX_CHARS, SKILL_NAME, VERSION_ID, isEditableSkill, needsRow, nextVersionId, parseSkillFile, planSkillChanges, plainLines, policyFor, withGlobal, withLineEndingsOf, withoutVersion } from './skill-store.js'
 import { SkillFileError, readVersionMeta, restoreVersion, skillLocation, writeText, writeVersion } from './skill-files.js'
-import { FALLBACK_ROW_ID, LIVE_MODULE, PERSONA_MODULE, guardRows, isGuard, isOwnModule, unguardRows } from './install-guard.js'
+import { FALLBACK_ROW_ID, LIVE_MODULE, PERSONA_MODULE, guardRows, isGuard, isOwnModule, ownSegment, unguardRows } from './install-guard.js'
 import { DESCRIPTION_MAX_CHARS, copySkill, displayPath, expandHome, findPluginSkills, fingerprint, hasSkillFile, importRoots, listSkillDirs, newSkillText, readCandidate, replaceSkill, skillRoots, sourceState } from './skill-import.js'
 
 const ROUTE = '/api/dsh-modes'
@@ -33,11 +33,11 @@ const CONTAINER_ID = 'dsh-modes-custom'
 const REGISTRY_SETTINGS = 'agent-preset-registry'
 const PRESET_ID = /^[a-z0-9][a-z0-9-]{0,39}$/
 const CUSTOM_ORDER_BASE = 100
-const TOOL_MODULE = 'dsh-modes/prompt-tool'
+const TOOL_MODULE = new URL('./prompt-tool.js', import.meta.url).href
 const TOOL_ROW_ID = 'dsh-modes-prompt-tool'
-const DESCRIPTIONS_MODULE = 'dsh-modes/tool-descriptions'
+const DESCRIPTIONS_MODULE = new URL('./tool-descriptions.js', import.meta.url).href
 const DESCRIPTIONS_ROW_ID = 'dsh-modes-tool-descriptions'
-const SKILLS_MODULE = 'dsh-modes/skills'
+const SKILLS_MODULE = new URL('./skill-policy.js', import.meta.url).href
 const SKILLS_ROW_ID = 'dsh-modes-skills'
 /** The provider name the skill policy row registers; its entries are the manager's own, not a skill's. */
 const SKILLS_PROVIDER = 'dsh-modes'
@@ -156,18 +156,26 @@ export function apply(ctx) {
   })
 }
 
+/** Normalize the module names of the manager's own rows, wherever they sit in the list. */
+function ownNames(rows) {
+  return rows.map((row) => {
+    if (row?.group === true && Array.isArray(row.config)) return { ...row, config: ownNames(row.config) }
+    return ownName(row)
+  })
+}
+
 /**
  * Give the rows an earlier version added to shipped presets their uninstall conditions, so removing the package
- * later leaves those presets loadable. Only an override that changes is written, and its merge base is kept; a
- * failure is logged and leaves that preset as it was.
+ * later leaves those presets loadable, and point their module names at this install. Only an override that changes
+ * is written, and its merge base is kept; a failure is logged and leaves that preset as it was.
  */
 async function guardSavedRows(m) {
   const { ctx } = m
   try {
     for (const [id, declaration] of declarations(ctx)) {
-      if (!declaration.overridden || same(guardRows(declaration.plugins), declaration.plugins)) continue
+      if (!declaration.overridden || same(ownNames(guardRows(declaration.plugins)), declaration.plugins)) continue
       try {
-        await ctx.configEditor.edit(declaration.entry, current => (Array.isArray(current.plugins) ? { ...current, plugins: guardRows(current.plugins) } : current))
+        await ctx.configEditor.edit(declaration.entry, current => (Array.isArray(current.plugins) ? { ...current, plugins: ownNames(guardRows(current.plugins)) } : current))
       } catch (error) {
         ctx.logger.warn(`dsh-modes could not add the uninstall condition to mode ${id}: ${error instanceof Error ? error.message : String(error)}`)
       }
@@ -794,6 +802,24 @@ function retarget(rows, id) {
     return row.name === LIVE_MODULE || row.name === DESCRIPTIONS_MODULE || row.name === SKILLS_MODULE ? { ...row, config: { ...row.config, preset: id } } : row
   })
   return visit(rows)
+}
+
+/**
+ * The module name one of the manager's own rows is imported as: the manager's current file URL, so a row saved by
+ * an earlier install at another path, or under its bare package name, resolves on every host. Rows of other modules
+ * keep their name.
+ * @param {object} row - one preset row; group rows are left alone.
+ * @returns {object} the row with its name normalized when it is one of the manager's modules.
+ */
+function ownName(row) {
+  if (row?.group === true || !isOwnModule(row?.name)) return row
+  const id = typeof row.id === 'string' ? row.id : ''
+  const name = id === SKILLS_ROW_ID ? SKILLS_MODULE
+    : id === DESCRIPTIONS_ROW_ID ? DESCRIPTIONS_MODULE
+    : id === TOOL_ROW_ID ? TOOL_MODULE
+    : row.name === LIVE_MODULE || (typeof row.name === 'string' && row.name.startsWith('file://') && new URL(row.name).pathname.endsWith('/live-persona.js')) ? LIVE_MODULE
+    : row.name
+  return name === row.name ? row : { ...row, name }
 }
 
 /**

@@ -134,6 +134,7 @@ Verified items were checked on DSH versions installed into an isolated `DSH_HOME
 **Acceptance criteria**
 
 - After the plugin is removed, every mode it changed still loads and starts sessions.
+- Rows this plugin adds to a mode are imported as file URLs, so they load on every host, whatever the preset mount's resolution base; a start rewrites rows an earlier install saved under their bare names or at another path.
 - Installing it again brings back every setting.
 
 **Verified**
