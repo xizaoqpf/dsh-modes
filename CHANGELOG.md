@@ -2,6 +2,10 @@
 
 Earlier versions are in the git history and the version tags (`v0.4.0` to `v0.9.1`).
 
+## Unreleased
+
+- Relicensed this fork from MIT to MITNC-1.0 (MIT + No Claude License); the original code by xiaohai-78 remains under the MIT License, as preserved in NOTICE.
+
 ## 1.0.0 (2026-12-27)
 
 - Adds support for DSH `0.3.0`: the settings page no longer fails on hosts where the tool registry dropped `schemas()` — tools and the skill tool are read from `getAll()`, while older hosts keep using `schemas()`. PTC modes keep their skill tool detected from the composed rows.

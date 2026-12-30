@@ -310,4 +310,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE). This fork is relicensed from upstream's MIT; the original code by xiaohai-78 remains under the MIT License (see [NOTICE](NOTICE)).
