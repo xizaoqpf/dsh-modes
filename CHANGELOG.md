@@ -4,7 +4,7 @@ Earlier versions are in the git history and the version tags (`v0.4.0` to `v0.9.
 
 ## Unreleased
 
-- Relicensed this fork from MIT to MITNC-1.0 (MIT + No Claude License); the original code by xiaohai-78 remains under the MIT License, as preserved in NOTICE.
+- Relicensed this fork from MIT to a modified MITNC-1.1 (MIT + No Capture License, based on the-shop/mitnc via xizaoqpf/mitnc, adding a named exclusion for Anthropic, Inc.); the original code by xiaohai-78 remains under the MIT License, as preserved in NOTICE.
 
 ## 1.0.0 (2026-12-27)
 

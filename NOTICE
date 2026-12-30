@@ -6,10 +6,12 @@ This project is a fork of xiaohai-78/dsh-modes
 The original code by xiaohai-78 is licensed under the MIT License; the full
 text of that license is reproduced below. The fork as a whole — original
 code plus modifications and additions by xizaoqpf — is distributed under
-MITNC-1.0 (MIT + No Claude License), as set out in the LICENSE file.
-
-MITNC-1.0 adds the Section 2 exclusion on top of the MIT grant; it does not
-remove any right granted by the MIT License.
+a modified version of MITNC-1.1 (MIT + No Capture License), as set out in
+the LICENSE file. That modified license is based on MITNC-1.1 by The Shop
+(the-shop/mitnc), as further modified in xizaoqpf/mitnc, and adds
+Section 2(f), a named exclusion for Anthropic, Inc. It does not remove any
+right granted by the MIT License; it only adds reservations against
+Excluded Parties.
 
 --------------------------------------------------------------------
 MIT License — original code by xiaohai-78

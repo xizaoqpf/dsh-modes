@@ -310,4 +310,4 @@ npm test
 
 ## 许可证
 
-[MITNC-1.0](LICENSE)。本 fork 由上游的 MIT 协议改为 MITNC-1.0；xiaohai-78 的原始代码仍按 MIT 协议授权（详见 [NOTICE](NOTICE)）。
+[修改版 MITNC-1.1](LICENSE)（MIT + No Capture License，基于 [the-shop/mitnc](https://github.com/the-shop/mitnc) 经 [xizaoqpf/mitnc](https://github.com/xizaoqpf/mitnc) 修改，增加对 Anthropic, Inc. 的明文排除）。本 fork 由上游的 MIT 协议改为此协议；xiaohai-78 的原始代码仍按 MIT 协议授权（详见 [NOTICE](NOTICE)）。
